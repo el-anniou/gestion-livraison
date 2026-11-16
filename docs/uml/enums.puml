@@ -1,0 +1,81 @@
+@startuml EnumsMetier
+skinparam shadowing false
+hide circle
+
+enum Role {
+  ADMINISTRATEUR
+  AGENT
+  LIVREUR
+  CLIENT
+}
+enum StatutCompte {
+  ACTIF
+  INACTIF
+}
+enum StatutLivreur {
+  ACTIF
+  INACTIF
+  INDISPONIBLE
+}
+enum TypeVehicule {
+  MOTO
+  VOITURE
+  CAMION
+  AUTRE
+}
+enum TypeLivraison {
+  STANDARD
+  EXPRESS
+}
+enum Priorite {
+  NORMALE
+  URGENTE
+}
+enum CommandeStatut {
+  EN_ATTENTE
+  CONFIRMEE
+  EN_PREPARATION
+  EN_LIVRAISON
+  LIVREE
+  ANNULEE
+}
+enum ColisStatut {
+  CREE
+  PRIS_EN_CHARGE
+  EN_TRANSIT
+  ARRIVE_AGENCE
+  EN_LIVRAISON
+  LIVRE
+  ECHEC_LIVRAISON
+  ANNULE
+}
+enum TourneeStatut {
+  PLANIFIEE
+  EN_COURS
+  TERMINEE
+  ANNULEE
+}
+enum PaiementStatut {
+  EN_ATTENTE
+  PAYE
+  PARTIEL
+  ANNULE
+}
+enum ModePaiement {
+  ESPECES
+  MOBILE_MONEY
+  CARTE
+  PAIEMENT_LIVRAISON
+}
+enum IssueLivraison {
+  SUCCES
+  ECHEC
+}
+enum MotifEchec {
+  CLIENT_ABSENT
+  ADRESSE_INTROUVABLE
+  CLIENT_REFUSE
+  TELEPHONE_INJOIGNABLE
+  AUTRE
+}
+@enduml

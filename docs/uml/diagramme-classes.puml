@@ -1,0 +1,143 @@
+@startuml DiagrammeClasses
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+hide empty methods
+
+class User {
+  nom : string
+  prenom : string
+  email : string
+  telephone : string
+  role : Role
+  statut : StatutCompte
+}
+
+class Client {
+  adresse : string
+  statut : StatutCompte
+}
+
+class Livreur {
+  type_vehicule : TypeVehicule
+  numero_vehicule : string
+  statut : StatutLivreur
+  date_inscription : date
+}
+
+class Zone {
+  nom : string
+  description : string
+  tarif_base : int
+  statut : StatutCompte
+}
+
+class Tarif {
+  poids_min : decimal
+  poids_max : decimal
+  prix : int
+  actif : bool
+}
+
+class Commande {
+  reference : string
+  date_commande : datetime
+  adresse_depart : string
+  adresse_destination : string
+  type_livraison : TypeLivraison
+  priorite : Priorite
+  montant : int
+  statut : CommandeStatut
+}
+
+class Colis {
+  reference : string
+  description : string
+  poids : decimal
+  longueur : decimal
+  largeur : decimal
+  hauteur : decimal
+  valeur_declaree : int
+  fragile : bool
+  statut : ColisStatut
+}
+
+class Tournee {
+  reference : string
+  date_tournee : date
+  heure_depart : time
+  heure_fin : time
+  statut : TourneeStatut
+}
+
+class TourneeDetail {
+  ordre : int
+}
+
+class Paiement {
+  reference : string
+  montant : int
+  mode_paiement : ModePaiement
+  date_paiement : datetime
+  statut : PaiementStatut
+}
+
+class HistoriqueStatut {
+  ancien_statut : ColisStatut
+  nouveau_statut : ColisStatut
+  created_at : datetime
+}
+
+class Livraison {
+  issue : IssueLivraison
+  date_heure : datetime
+  nom_receptionnaire : string
+  commentaire : string
+  signature_path : string
+  photo_path : string
+  latitude : decimal
+  longitude : decimal
+  motif_echec : MotifEchec
+}
+
+' --- Comptes ---
+User "1" -- "0..1" Client : possède >
+User "1" -- "0..1" Livreur : possède >
+
+' --- Commandes et colis ---
+Client "1" -- "0..*" Commande : passe >
+Zone "1" -- "0..*" Commande : dessert >
+Zone "0..1" -- "0..*" Tarif : définit >
+Commande "1" *-- "1..*" Colis : contient >
+Commande "1" -- "0..*" Paiement : est réglée par >
+
+' --- Tournées et affectation ---
+Livreur "1" -- "0..*" Tournee : effectue >
+Colis "0..*" -- "0..*" Tournee : est affecté à >
+(Colis, Tournee) .. TourneeDetail
+
+' --- Suivi des colis ---
+Colis "1" *-- "0..*" HistoriqueStatut : est tracé par >
+User "1" -- "0..*" HistoriqueStatut : effectue >
+Colis "1" -- "0..*" Livraison : fait l'objet de >
+Tournee "1" -- "0..*" Livraison : réalise >
+
+' --- Auteurs des saisies (colonnes cree_par et saisi_par) ---
+User "1" .. "0..*" Commande : crée >
+User "1" .. "0..*" Tournee : planifie >
+User "1" .. "0..*" Paiement : enregistre >
+
+note right of Commande
+  montant : calculé par TarificationService (RM08)
+  statut : dérivé des statuts de ses colis
+end note
+
+note right of Colis
+  statut : transitions limitées par ColisStatut (RM05)
+  Chaque changement est enregistré (RM06)
+end note
+
+note bottom of TourneeDetail
+  Contrainte unique (tournee_id, colis_id) : RM04
+end note
+@enduml
