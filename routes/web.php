@@ -16,10 +16,18 @@ use App\Http\Controllers\Livreur\TourneeController as LivreurTourneeController;
 use App\Http\Controllers\PaiementController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TourneeController;
+use App\Http\Controllers\AccueilController;
+use App\Http\Controllers\InscriptionController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\UtilisateurController;
 
-Route::redirect('/', '/login');
+Route::get('/', AccueilController::class)->name('accueil');
+
+// Inscription libre des clients : un compte client seulement, jamais un compte du personnel
+Route::middleware('guest')->group(function () {
+    Route::get('inscription', [InscriptionController::class, 'create'])->name('inscription');
+    Route::post('inscription', [InscriptionController::class, 'store'])->middleware('throttle:6,1')->name('inscription.store');
+});
 
 Route::get('/dashboard', DashboardController::class)->middleware(['auth', 'verified'])->name('dashboard');
 

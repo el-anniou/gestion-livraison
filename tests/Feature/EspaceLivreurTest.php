@@ -204,21 +204,38 @@ class EspaceLivreurTest extends TestCase
 
     public function test_la_tournee_ne_se_termine_que_lorsque_tous_les_colis_sont_traites(): void
     {
-        $livreur = Livreur::factory()->create();
-        $tournee = $this->tourneeEnCours($livreur, 2);
-        [$premier, $second] = $tournee->colis->all();
+        $livreur = \App\Models\Livreur::factory()->create();
+        $commande = \App\Models\Commande::factory()->create(['statut' => \App\Enums\CommandeStatut::EN_LIVRAISON, 'montant' => 9000]);
+        $premier = \App\Models\Colis::factory()->statut(\App\Enums\ColisStatut::EN_LIVRAISON)->create(['commande_id' => $commande->id]);
+        $second = \App\Models\Colis::factory()->statut(\App\Enums\ColisStatut::EN_LIVRAISON)->create(['commande_id' => $commande->id]);
+        $tournee = \App\Models\Tournee::factory()->create([
+            'livreur_id' => $livreur->id,
+            'statut' => \App\Enums\TourneeStatut::EN_COURS,
+            'date_tournee' => now()->toDateString(),
+        ]);
+        $tournee->colis()->attach([$premier->id => ['ordre' => 1], $second->id => ['ordre' => 2]]);
 
+        // Le client a déjà payé à l'agence : l'encaissement ne bloque pas (cette règle a son propre test)
+        \App\Models\Paiement::factory()->create(['commande_id' => $commande->id, 'montant' => 9000]);
+
+        // Il reste des colis à traiter : refus
+        $this->actingAs($livreur->user)->post(route('livreur.tournees.terminer', $tournee))->assertSessionHasErrors('tournee');
+        $this->assertSame(\App\Enums\TourneeStatut::EN_COURS, $tournee->fresh()->statut);
+
+        $this->actingAs($livreur->user)
+            ->post(route('livreur.tournees.colis.livrer', [$tournee, $premier]), ['nom_receptionnaire' => 'Rabe'])
+            ->assertSessionHasNoErrors();
+
+        // Un colis traité sur deux : toujours refusé
         $this->actingAs($livreur->user)->post(route('livreur.tournees.terminer', $tournee))->assertSessionHasErrors('tournee');
 
         $this->actingAs($livreur->user)
-            ->post(route('livreur.tournees.colis.livrer', [$tournee, $premier]), $this->livraison());
-        $this->actingAs($livreur->user)->post(route('livreur.tournees.terminer', $tournee))->assertSessionHasErrors('tournee');
+            ->post(route('livreur.tournees.colis.echec', [$tournee, $second]), ['motif_echec' => 'CLIENT_ABSENT'])
+            ->assertSessionHasNoErrors();
 
-        $this->actingAs($livreur->user)
-            ->post(route('livreur.tournees.colis.echec', [$tournee, $second]), ['motif_echec' => 'ADRESSE_INTROUVABLE']);
+        // Tous les colis sont traités : la tournée se termine
         $this->actingAs($livreur->user)->post(route('livreur.tournees.terminer', $tournee))->assertSessionHasNoErrors();
-
-        $this->assertSame(TourneeStatut::TERMINEE, $tournee->fresh()->statut);
+        $this->assertSame(\App\Enums\TourneeStatut::TERMINEE, $tournee->fresh()->statut);
     }
 
     public function test_les_colis_en_echec_peuvent_etre_reaffectes_a_une_nouvelle_tournee(): void

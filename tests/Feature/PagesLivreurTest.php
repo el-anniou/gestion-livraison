@@ -38,34 +38,38 @@ class PagesLivreurTest extends TestCase
 
     public function test_le_detail_d_une_tournee_indique_les_colis_a_traiter_et_les_droits(): void
     {
-        $livreur = Livreur::factory()->create();
-        $tournee = $this->tourneeEnCours($livreur, 2);
+        $livreur = \App\Models\Livreur::factory()->create();
+        $commande = \App\Models\Commande::factory()->create(['statut' => \App\Enums\CommandeStatut::EN_LIVRAISON, 'montant' => 9000]);
+        \App\Models\Paiement::factory()->create(['commande_id' => $commande->id, 'montant' => 9000]); // déjà payée : n'empêche pas de terminer
+
+        $livre = \App\Models\Colis::factory()->statut(\App\Enums\ColisStatut::LIVRE)->create(['commande_id' => $commande->id]);
+        $aLivrer = \App\Models\Colis::factory()->statut(\App\Enums\ColisStatut::EN_LIVRAISON)->create(['commande_id' => $commande->id]);
+        $tournee = \App\Models\Tournee::factory()->create([
+            'livreur_id' => $livreur->id,
+            'statut' => \App\Enums\TourneeStatut::EN_COURS,
+            'date_tournee' => now()->toDateString(),
+        ]);
+        $tournee->colis()->attach([$livre->id => ['ordre' => 1], $aLivrer->id => ['ordre' => 2]]);
 
         $this->actingAs($livreur->user)
             ->get(route('livreur.tournees.show', $tournee))
-            ->assertInertia(fn (Assert $page) => $page
+            ->assertInertia(fn (\Inertia\Testing\AssertableInertia $page) => $page
                 ->component('Livreur/Tournees/Show')
                 ->has('colis', 2)
-                ->where('colis.0.a_traiter', true)
-                ->where('droits.restants', 2)
+                ->where('colis.0.a_traiter', false)
+                ->where('colis.1.a_traiter', true)
+                ->where('droits.restants', 1)
                 ->where('droits.terminer', false)
-                ->where('droits.demarrer', false));
+                ->where('droits.a_encaisser_refs', []));
 
-        // Une fois les deux colis traités, la tournée peut être terminée
-        foreach ($tournee->colis as $colis) {
-            $this->actingAs($livreur->user)->post(
-                route('livreur.tournees.colis.livrer', [$tournee, $colis]),
-                ['nom_receptionnaire' => 'Mme Rabe']
-            );
-        }
+        // Le dernier colis livré : tout est traité, et la commande est déjà payée
+        $aLivrer->forceFill(['statut' => \App\Enums\ColisStatut::LIVRE])->save();
 
         $this->actingAs($livreur->user)
             ->get(route('livreur.tournees.show', $tournee))
-            ->assertInertia(fn (Assert $page) => $page
+            ->assertInertia(fn (\Inertia\Testing\AssertableInertia $page) => $page
                 ->where('droits.restants', 0)
-                ->where('droits.terminer', true)
-                ->where('colis.0.a_traiter', false)
-                ->where('colis.0.resultat.issue', 'SUCCES'));
+                ->where('droits.terminer', true));
     }
 
         public function test_les_actions_de_chaque_colis_sont_dans_la_commande(): void

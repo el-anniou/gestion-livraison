@@ -1,18 +1,21 @@
-import OngletsTournees from '@/Components/OngletsTournees';
 import ChampDate from '@/Components/ChampDate';
+import OngletsTournees from '@/Components/OngletsTournees';
 import Pagination from '@/Components/Pagination';
-import PrimaryButton from '@/Components/PrimaryButton';
-import SelectInput from '@/Components/SelectInput';
 import StatutBadge from '@/Components/StatutBadge';
-import TextInput from '@/Components/TextInput';
+import { Bouton, BoutonLien, CLASSE_CHAMP, Carte, EnTete, Tableau } from '@/Components/Ui';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 
-const VIDES = { livreur: '', statut: '', zone: '', du: '', au: '' };
+// Les seuls champs de filtre de la liste : rien d'autre n'est jamais renvoyé au serveur
+const CHAMPS = ['livreur', 'statut', 'zone', 'du', 'au'];
+const VIDES = Object.fromEntries(CHAMPS.map((champ) => [champ, '']));
+const retenir = (filtres) => Object.fromEntries(CHAMPS.map((champ) => [champ, filtres[champ] ?? '']));
 
 export default function Index({ tournees, filtres, statuts, livreurs, zones, a_affecter_total }) {
-    const [valeurs, setValeurs] = useState({ ...VIDES, ...filtres });
+    const [valeurs, setValeurs] = useState({ ...VIDES, ...retenir(filtres) });
+
+    const filtree = CHAMPS.some((champ) => filtres[champ]);
 
     const modifier = (champ) => (e) => setValeurs({ ...valeurs, [champ]: e.target.value });
 
@@ -30,110 +33,130 @@ export default function Index({ tournees, filtres, statuts, livreurs, zones, a_a
     return (
         <AuthenticatedLayout
             header={
-                <div className="flex items-center justify-between">
-                    <h2 className="text-xl font-semibold leading-tight text-gray-800">Tournées</h2>
-                    <Link
-                        href={route('gestion.tournees.create')}
-                        className="rounded-md bg-gray-800 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white hover:bg-gray-700"
-                    >
-                        Nouvelle tournée
-                    </Link>
-                </div>
+                <EnTete
+                    titre="Tournées"
+                    description="Les tournées de livraison et leurs livreurs. Les commandes prêtes à partir s'affectent depuis l'onglet « Commandes à affecter »."
+                    actions={<BoutonLien href={route('gestion.tournees.create')}>Nouvelle tournée</BoutonLien>}
+                />
             }
         >
             <Head title="Tournées" />
 
             <OngletsTournees actif="tournees" aAffecter={a_affecter_total} />
 
-            <form onSubmit={chercher} className="mb-4 flex flex-wrap items-end gap-2 rounded-lg bg-white p-4 shadow-sm">
-                <div>
-                    <label className="block text-xs text-gray-500">Livreur</label>
-                    <SelectInput value={valeurs.livreur} onChange={modifier('livreur')}>
-                        <option value="">Tous</option>
-                        {livreurs.map((livreur) => (
-                            <option key={livreur.id} value={livreur.id}>
-                                {livreur.libelle}
-                            </option>
-                        ))}
-                    </SelectInput>
-                </div>
-                <div>
-                    <label className="block text-xs text-gray-500">Zone</label>
-                    <SelectInput value={valeurs.zone} onChange={modifier('zone')}>
-                        <option value="">Toutes</option>
-                        {zones.map((zone) => (
-                            <option key={zone.id} value={zone.id}>
-                                {zone.nom}
-                            </option>
-                        ))}
-                    </SelectInput>
-                </div>
-                <div>
-                    <label className="block text-xs text-gray-500">Statut</label>
-                    <SelectInput value={valeurs.statut} onChange={modifier('statut')}>
-                        <option value="">Tous</option>
-                        {Object.entries(statuts).map(([valeur, libelle]) => (
-                            <option key={valeur} value={valeur}>
-                                {libelle}
-                            </option>
-                        ))}
-                    </SelectInput>
-                </div>
-                <div>
-                    <label className="block text-xs text-gray-500">Du</label>
-                    <ChampDate value={valeurs.du} onChange={modifier('du')} />
-                </div>
-                <div>
-                    <label className="block text-xs text-gray-500">Au</label>
-                    <ChampDate value={valeurs.au} onChange={modifier('au')} />
-                </div>
-                <PrimaryButton type="submit">Filtrer</PrimaryButton>
-                <button type="button" onClick={reinitialiser} className="text-sm text-gray-600 hover:underline">
-                    Réinitialiser
-                </button>
-            </form>
-
-            <div className="overflow-x-auto rounded-lg bg-white shadow-sm">
-                <table className="min-w-full divide-y divide-gray-200 text-sm">
-                    <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500">
-                        <tr>
-                            <th className="px-4 py-3">Référence</th>
-                            <th className="px-4 py-3">Date</th>
-                            <th className="px-4 py-3">Créneau</th>
-                            <th className="px-4 py-3">Livreur</th>
-                            <th className="px-4 py-3 text-right">Colis</th>
-                            <th className="px-4 py-3">Statut</th>
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-100">
-                        {tournees.data.map((tournee) => (
-                            <tr key={tournee.id}>
-                                <td className="px-4 py-3 font-medium">
-                                    <Link
-                                        href={route('gestion.tournees.show', tournee.id)}
-                                        className="text-indigo-600 hover:underline"
-                                    >
-                                        {tournee.reference}
-                                    </Link>
-                                </td>
-                                <td className="px-4 py-3">{tournee.date}</td>
-                                <td className="px-4 py-3">{tournee.creneau}</td>
-                                <td className="px-4 py-3">{tournee.livreur}</td>
-                                <td className="px-4 py-3 text-right">{tournee.colis_count}</td>
-                                <td className="px-4 py-3">
-                                    <StatutBadge valeur={tournee.statut} libelle={tournee.statut_libelle} />
-                                </td>
-                            </tr>
-                        ))}
-                        {tournees.data.length === 0 && (
-                            <tr>
-                                <td colSpan="6" className="px-4 py-6 text-center text-gray-500">
-                                    Aucune tournée.
-                                </td>
-                            </tr>
+            <Carte className="mb-5 p-4">
+                <form onSubmit={chercher}>
+                    <div className="flex flex-wrap items-end gap-3">
+                        <div>
+                            <label className="mb-1 block text-xs font-medium text-slate-500">Livreur</label>
+                            <select value={valeurs.livreur} onChange={modifier('livreur')} className={CLASSE_CHAMP}>
+                                <option value="">Tous</option>
+                                {livreurs.map((livreur) => (
+                                    <option key={livreur.id} value={livreur.id}>
+                                        {livreur.libelle}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                        <div>
+                            <label className="mb-1 block text-xs font-medium text-slate-500">Zone</label>
+                            <select value={valeurs.zone} onChange={modifier('zone')} className={CLASSE_CHAMP}>
+                                <option value="">Toutes</option>
+                                {zones.map((zone) => (
+                                    <option key={zone.id} value={zone.id}>
+                                        {zone.nom}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                        <div>
+                            <label className="mb-1 block text-xs font-medium text-slate-500">Statut</label>
+                            <select value={valeurs.statut} onChange={modifier('statut')} className={CLASSE_CHAMP}>
+                                <option value="">Tous</option>
+                                {Object.entries(statuts).map(([valeur, libelle]) => (
+                                    <option key={valeur} value={valeur}>
+                                        {libelle}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                        <div>
+                            <label className="mb-1 block text-xs font-medium text-slate-500">Du</label>
+                            <ChampDate value={valeurs.du} onChange={modifier('du')} />
+                        </div>
+                        <div>
+                            <label className="mb-1 block text-xs font-medium text-slate-500">Au</label>
+                            <ChampDate value={valeurs.au} onChange={modifier('au')} />
+                        </div>
+                        <Bouton type="submit">Filtrer</Bouton>
+                        {filtree && (
+                            <button type="button" onClick={reinitialiser} className="pb-2 text-sm text-slate-500 hover:text-slate-700 hover:underline">
+                                Réinitialiser
+                            </button>
                         )}
-                    </tbody>
-                </table>
+                    </div>
+                </form>
+            </Carte>
+
+            {/* Grand écran : tableau */}
+            <div className="hidden md:block">
+                <Tableau
+                    entetes={[
+                        { libelle: 'Tournée' },
+                        { libelle: 'Date' },
+                        { libelle: 'Créneau' },
+                        { libelle: 'Livreur' },
+                        { libelle: 'Colis', droite: true },
+                        { libelle: 'Statut' },
+                    ]}
+                    vide={tournees.data.length === 0}
+                    messageVide={filtree ? 'Aucune tournée ne correspond à votre recherche.' : 'Aucune tournée.'}
+                >
+                    {tournees.data.map((tournee) => (
+                        <tr key={tournee.id} className="hover:bg-slate-50/60">
+                            <td className="px-5 py-4">
+                                <Link href={route('gestion.tournees.show', tournee.id)} className="font-medium text-blue-700 hover:underline">
+                                    {tournee.reference}
+                                </Link>
+                            </td>
+                            <td className="px-5 py-4 text-slate-600">{tournee.date}</td>
+                            <td className="px-5 py-4 text-slate-600">{tournee.creneau}</td>
+                            <td className="px-5 py-4 text-slate-900">{tournee.livreur}</td>
+                            <td className="px-5 py-4 text-right text-slate-600">{tournee.colis_count}</td>
+                            <td className="px-5 py-4">
+                                <StatutBadge valeur={tournee.statut} libelle={tournee.statut_libelle} />
+                            </td>
+                        </tr>
+                    ))}
+                </Tableau>
+            </div>
+
+            {/* Téléphone : cartes */}
+            <div className="space-y-3 md:hidden">
+                {tournees.data.map((tournee) => (
+                    <Carte key={tournee.id} className="p-4">
+                        <div className="flex items-start justify-between gap-3">
+                            <div>
+                                <Link href={route('gestion.tournees.show', tournee.id)} className="font-semibold text-blue-700 hover:underline">
+                                    {tournee.reference}
+                                </Link>
+                                <p className="text-sm text-slate-600">
+                                    {tournee.date} · {tournee.creneau}
+                                </p>
+                            </div>
+                            <StatutBadge valeur={tournee.statut} libelle={tournee.statut_libelle} />
+                        </div>
+                        <p className="mt-3 text-sm text-slate-900">
+                            {tournee.livreur} <span className="text-slate-500">· {tournee.colis_count} colis</span>
+                        </p>
+                    </Carte>
+                ))}
+
+                {tournees.data.length === 0 && (
+                    <Carte className="p-8 text-center text-slate-500">
+                        {filtree ? 'Aucune tournée ne correspond à votre recherche.' : 'Aucune tournée.'}
+                    </Carte>
+                )}
             </div>
 
             <Pagination links={tournees.links} />

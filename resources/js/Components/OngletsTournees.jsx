@@ -1,8 +1,8 @@
 import { Link } from '@inertiajs/react';
 
-const BASE = 'rounded-md px-4 py-2 text-sm font-medium ';
-const ACTIF = 'bg-gray-800 text-white';
-const INACTIF = 'bg-white text-gray-700 shadow-sm hover:bg-gray-50';
+const BASE = 'rounded-full px-4 py-1.5 text-sm font-medium transition ';
+const ACTIF = 'bg-blue-800 text-white shadow-sm';
+const INACTIF = 'bg-white text-slate-600 ring-1 ring-inset ring-slate-200 hover:bg-slate-50';
 
 /** Les deux vues d'un même espace : la liste des tournées, et les commandes prêtes à y être affectées. */
 export default function OngletsTournees({ actif, aAffecter }) {

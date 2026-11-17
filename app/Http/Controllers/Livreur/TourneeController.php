@@ -77,6 +77,9 @@ class TourneeController extends Controller
 
         $restants = $colis->where('statut', ColisStatut::EN_LIVRAISON)->count();
 
+        // Commandes entièrement livrées que le livreur doit encaisser avant de pouvoir terminer
+        $aEncaisser = $tournee->statut === TourneeStatut::EN_COURS ? $this->service->commandesAEncaisser($tournee) : collect();
+
         // Commandes de la tournée avec leur état d'encaissement
         $commandes = Commande::query()
             ->whereIn('id', $colis->pluck('commande_id')->unique())
@@ -146,7 +149,9 @@ class TourneeController extends Controller
                 // Dès que la tournée est planifiée et contient des colis : plus de condition de date
                 'demarrer' => $tournee->statut === TourneeStatut::PLANIFIEE && $colis->isNotEmpty(),
                 'demarrage_differe' => false,
-                'terminer' => $tournee->statut === TourneeStatut::EN_COURS && $restants === 0,
+                // Tous les colis traités ET toutes les commandes livrées encaissées
+                'terminer' => $tournee->statut === TourneeStatut::EN_COURS && $restants === 0 && $aEncaisser->isEmpty(),
+                'a_encaisser_refs' => $aEncaisser->pluck('reference')->values(),
                 'restants' => $restants,
             ],
         ]);

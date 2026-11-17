@@ -25,6 +25,12 @@ export default function Show({ tournee, colis, commandes, modes, motifs, droits 
     const traites = colis.filter((c) => !c.a_traiter);
     const enCours = tournee.statut === 'EN_COURS';
 
+    // Tous les colis sont traités, mais des commandes livrées restent à encaisser : la tournée ne peut pas se terminer
+    const refsAEncaisser = droits.a_encaisser_refs ?? [];
+    const encaisserAvant = enCours && restants === 0 && refsAEncaisser.length > 0;
+
+    const allerAuxEncaissements = () => document.getElementById('encaissements')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
     const demarrer = () => {
         if (window.confirm('Démarrer la tournée ? Les ' + total + ' colis passeront « En livraison ».')) {
             router.post(route('livreur.tournees.demarrer', tournee.id), {}, { preserveScroll: true });
@@ -39,7 +45,7 @@ export default function Show({ tournee, colis, commandes, modes, motifs, droits 
 
     const fermer = () => setFeuille(null);
 
-    const actionFixe = droits.demarrer || droits.terminer;
+    const actionFixe = droits.demarrer || droits.terminer || encaisserAvant;
 
     return (
         <AuthenticatedLayout
@@ -97,9 +103,15 @@ export default function Show({ tournee, colis, commandes, modes, motifs, droits 
                     {tournee.statut === 'PLANIFIEE' && total === 0 && (
                         <p className="mt-4 rounded-xl bg-slate-50 px-3 py-2 text-center text-sm text-slate-600">Aucun colis affecté pour l'instant.</p>
                     )}
+                    {encaisserAvant && (
+                        <p className="mt-4 rounded-xl bg-amber-50 px-3 py-2 text-center text-sm font-medium text-amber-900">
+                            Tous les colis sont traités. Encaissez d'abord {refsAEncaisser.length > 1 ? 'les commandes livrées' : 'la commande livrée'}{' '}
+                            ({refsAEncaisser.join(', ')}) pour pouvoir terminer la tournée.
+                        </p>
+                    )}
                     {droits.terminer && (
                         <p className="mt-4 rounded-xl bg-blue-50 px-3 py-2 text-center text-sm font-medium text-blue-900">
-                            Tous les colis sont traités : vous pouvez terminer la tournée.
+                            Tous les colis sont traités et encaissés : vous pouvez terminer la tournée.
                         </p>
                     )}
                 </Carte>
@@ -147,7 +159,9 @@ export default function Show({ tournee, colis, commandes, modes, motifs, droits 
                     )
                 )}
 
-                <EncaissementsTournee commandes={commandes} modes={modes} />
+                <div id="encaissements" className="scroll-mt-20">
+                    <EncaissementsTournee commandes={commandes} modes={modes} />
+                </div>
             </div>
 
             {/* Action principale, collée en bas de l'écran */}
@@ -161,6 +175,15 @@ export default function Show({ tournee, colis, commandes, modes, motifs, droits 
                                 className="h-14 w-full rounded-xl bg-green-700 text-base font-semibold text-white shadow-lg hover:bg-green-600"
                             >
                                 Démarrer la tournée
+                            </button>
+                        )}
+                        {encaisserAvant && (
+                            <button
+                                type="button"
+                                onClick={allerAuxEncaissements}
+                                className="h-14 w-full rounded-xl bg-amber-600 text-base font-semibold text-white shadow-lg hover:bg-amber-500"
+                            >
+                                Encaisser avant de terminer ({refsAEncaisser.length})
                             </button>
                         )}
                         {droits.terminer && (

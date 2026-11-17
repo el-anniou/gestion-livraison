@@ -3,12 +3,16 @@
 namespace App\Services;
 
 use App\Enums\ColisStatut;
+use App\Enums\CommandeStatut;
 use App\Enums\IssueLivraison;
+use App\Enums\PaiementStatut;
 use App\Enums\TourneeStatut;
 use App\Models\Colis;
+use App\Models\Commande;
 use App\Models\Livraison;
 use App\Models\Tournee;
 use App\Models\User;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -107,7 +111,10 @@ class LivraisonService
         });
     }
 
-    /** La tournée ne se termine que lorsque tous ses colis sont traités (livrés ou en échec). */
+    /**
+     * La tournée ne se termine que lorsque tous ses colis sont traités (livrés ou en échec)
+     * et que le livreur a encaissé les commandes qu'il a entièrement livrées.
+     */
     public function terminer(Tournee $tournee): Tournee
     {
         return DB::transaction(function () use ($tournee) {
@@ -123,11 +130,41 @@ class LivraisonService
                 $this->refuser('tournee', "Il reste {$restants} colis à livrer ou à signaler en échec.");
             }
 
+            $aEncaisser = $this->commandesAEncaisser($tournee);
+
+            if ($aEncaisser->isNotEmpty()) {
+                $liste = $aEncaisser->pluck('reference')->implode(', ');
+
+                $this->refuser('tournee', "Encaissez d'abord le paiement des commandes livrées : {$liste}.");
+            }
+
             $tournee->statut = TourneeStatut::TERMINEE;
             $tournee->save();
 
             return $tournee;
         });
+    }
+
+    /**
+     * Les commandes de la tournée entièrement livrées, de montant positif, sans paiement non annulé,
+     * et dont ce livreur a livré au moins un colis : il doit les encaisser avant de terminer.
+     * Une commande partiellement livrée (colis en échec) n'est pas concernée : elle n'est pas « livrée ».
+     *
+     * @return Collection<int, Commande>
+     */
+    public function commandesAEncaisser(Tournee $tournee): Collection
+    {
+        $livreur = $tournee->livreur;
+
+        return Commande::query()
+            ->whereIn('id', $tournee->colis()->pluck('colis.commande_id')->unique())
+            ->where('statut', CommandeStatut::LIVREE->value)
+            ->where('montant', '>', 0)
+            ->whereDoesntHave('paiements', fn ($q) => $q->where('statut', '!=', PaiementStatut::ANNULE->value))
+            ->orderBy('id')
+            ->get()
+            ->filter(fn (Commande $commande) => $commande->aEteLivreePar($livreur))
+            ->values();
     }
 
     /** Le colis doit appartenir à la tournée, qui doit être en cours, et être encore à livrer. */
