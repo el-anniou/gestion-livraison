@@ -1,11 +1,7 @@
 import ChampsCompte from '@/Components/ChampsCompte';
-import InputError from '@/Components/InputError';
-import InputLabel from '@/Components/InputLabel';
-import PrimaryButton from '@/Components/PrimaryButton';
-import SelectInput from '@/Components/SelectInput';
-import TextInput from '@/Components/TextInput';
+import { Bouton, BoutonLien, CLASSE_CHAMP, Carte, Champ, EnTete } from '@/Components/Ui';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, useForm } from '@inertiajs/react';
 
 export default function Form({ client, statuts }) {
     const { data, setData, post, put, processing, errors } = useForm({
@@ -21,6 +17,7 @@ export default function Form({ client, statuts }) {
 
     const soumettre = (e) => {
         e.preventDefault();
+
         if (client) {
             put(route('gestion.clients.update', client.id));
         } else {
@@ -31,51 +28,44 @@ export default function Form({ client, statuts }) {
     const titre = client ? `Modifier ${client.prenom} ${client.nom}` : 'Nouveau client';
 
     return (
-        <AuthenticatedLayout header={<h2 className="text-xl font-semibold leading-tight text-gray-800">{titre}</h2>}>
+        <AuthenticatedLayout
+            header={<EnTete titre={titre} description="Le téléphone est obligatoire : l'agence et les livreurs s'en servent pour joindre le client." />}
+        >
             <Head title={titre} />
 
-            <form onSubmit={soumettre} className="max-w-2xl space-y-6 rounded-lg bg-white p-6 shadow-sm">
-                <ChampsCompte data={data} setData={setData} errors={errors} creation={!client} />
+            <form onSubmit={soumettre} className="max-w-2xl space-y-6">
+                <Carte className="space-y-5 p-6">
+                    <ChampsCompte data={data} setData={setData} errors={errors} creation={!client} />
 
-                <div>
-                    <InputLabel htmlFor="adresse" value="Adresse" />
-                    <TextInput
-                        id="adresse"
-                        className="mt-1 block w-full"
-                        value={data.adresse}
-                        onChange={(e) => setData('adresse', e.target.value)}
-                    />
-                    <InputError message={errors.adresse} className="mt-2" />
-                </div>
+                    <Champ id="adresse" libelle="Adresse" erreur={errors.adresse}>
+                        <input id="adresse" className={CLASSE_CHAMP} value={data.adresse} onChange={(e) => setData('adresse', e.target.value)} />
+                    </Champ>
+                </Carte>
 
-                <div>
-                    <InputLabel htmlFor="statut" value="Statut" />
-                    <SelectInput
+                <Carte className="p-6">
+                    <Champ
                         id="statut"
-                        className="mt-1 block w-full"
-                        value={data.statut}
-                        onChange={(e) => setData('statut', e.target.value)}
+                        libelle="Statut du compte"
+                        aide="Un client inactif ne peut plus se connecter. Ses commandes en cours continuent."
+                        erreur={errors.statut}
                     >
-                        {Object.entries(statuts).map(([valeur, libelle]) => (
-                            <option key={valeur} value={valeur}>
-                                {libelle}
-                            </option>
-                        ))}
-                    </SelectInput>
-                    <p className="mt-1 text-xs text-gray-500">
-                        Un client inactif ne peut plus se connecter. Ses commandes en cours continuent.
-                    </p>
-                    <InputError message={errors.statut} className="mt-2" />
-                </div>
+                        <select id="statut" className={CLASSE_CHAMP} value={data.statut} onChange={(e) => setData('statut', e.target.value)}>
+                            {Object.entries(statuts).map(([valeur, libelle]) => (
+                                <option key={valeur} value={valeur}>
+                                    {libelle}
+                                </option>
+                            ))}
+                        </select>
+                    </Champ>
+                </Carte>
 
-                <div className="flex items-center gap-4">
-                    <PrimaryButton disabled={processing}>Enregistrer</PrimaryButton>
-                    <Link
-                        href={client ? route('gestion.clients.show', client.id) : route('gestion.clients.index')}
-                        className="text-sm text-gray-600 hover:underline"
-                    >
+                <div className="flex items-center gap-3">
+                    <Bouton type="submit" disabled={processing}>
+                        Enregistrer
+                    </Bouton>
+                    <BoutonLien href={client ? route('gestion.clients.show', client.id) : route('gestion.clients.index')} variante="secondaire">
                         Annuler
-                    </Link>
+                    </BoutonLien>
                 </div>
             </form>
         </AuthenticatedLayout>

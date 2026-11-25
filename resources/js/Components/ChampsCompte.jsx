@@ -1,8 +1,6 @@
-import InputError from '@/Components/InputError';
-import InputLabel from '@/Components/InputLabel';
-import TextInput from '@/Components/TextInput';
+import { CLASSE_CHAMP, Champ } from '@/Components/Ui';
 
-/** Champs communs à un compte client ou livreur : identité, contact, mot de passe. */
+/** Les champs d'un compte (client ou livreur) : identité, coordonnées, mot de passe. */
 export default function ChampsCompte({ data, setData, errors, creation }) {
     return (
         <>

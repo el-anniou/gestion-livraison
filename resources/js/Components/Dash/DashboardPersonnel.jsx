@@ -95,13 +95,13 @@ function Flux({ etapes }) {
     const total = etapes.reduce((somme, etape) => somme + etape.nombre, 0);
 
     return (
-        <Carte className="p-5">
+        <Carte className="p-6">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="font-semibold text-slate-900">Flux des commandes</h3>
                 <span className="text-xs text-slate-500">de la saisie à la livraison</span>
             </div>
 
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
                 {etapes.map((etape, i) => {
                     const ton = ETAPES[etape.statut];
 
@@ -109,7 +109,7 @@ function Flux({ etapes }) {
                         <Link
                             key={etape.statut}
                             href={etape.url}
-                            className={'relative rounded-xl p-4 transition hover:-translate-y-0.5 hover:shadow-md ' + ton.fond}
+                            className={'relative rounded-2xl border border-white/70 p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md ' + ton.fond}
                         >
                             <p className={'truncate text-xs font-semibold uppercase tracking-wide ' + ton.texte}>{etape.libelle}</p>
                             <p className="mt-1 text-3xl font-semibold text-slate-900">
@@ -133,7 +133,7 @@ function Flux({ etapes }) {
                 })}
             </div>
 
-            <div className="mt-4 flex h-2 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+            <div className="mt-6 flex h-2.5 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
                 {etapes.map((etape) => (
                     <span
                         key={etape.statut}
@@ -161,8 +161,8 @@ function Jauge({ jour }) {
     let cumul = 0;
 
     return (
-        <div className="flex flex-col items-center">
-            <div className="relative h-36 w-36">
+        <div className="flex flex-col items-center px-2">
+            <div className="relative h-40 w-40">
                 <svg viewBox="0 0 42 42" className="h-full w-full -rotate-90">
                     <circle cx="21" cy="21" r="15.9155" fill="none" stroke="#f1f5f9" strokeWidth="5" />
                     {jour.total > 0 &&
@@ -192,7 +192,7 @@ function Jauge({ jour }) {
                 </div>
             </div>
 
-            <ul className="mt-3 grid w-full grid-cols-2 gap-x-3 gap-y-1 text-xs text-slate-600">
+            <ul className="mt-5 grid w-full grid-cols-2 gap-x-4 gap-y-3 text-xs text-slate-600">
                 <li className="flex items-center gap-1.5">
                     <span className="h-2 w-2 rounded-full bg-green-500" />
                     {jour.livres} livrés
@@ -228,7 +228,7 @@ function Chronologie({ tournees }) {
 
     return (
         <div className="min-w-0">
-            <div className="grid grid-cols-[8rem_1fr] gap-3">
+            <div className="grid grid-cols-[8rem_1fr] gap-4">
                 <span />
                 <div className="relative mb-1 h-4 text-[10px] text-slate-400">
                     {HEURES.map((heure) => (
@@ -242,7 +242,7 @@ function Chronologie({ tournees }) {
             {tournees.length === 0 ? (
                 <p className="py-10 text-center text-sm text-slate-400">Aucune tournée aujourd'hui.</p>
             ) : (
-                <div className="max-h-48 space-y-2 overflow-y-auto pr-1">
+                <div className="max-h-56 space-y-3 overflow-y-auto pr-1">
                     {tournees.map((tournee) => {
                         const [debut, fin] = tournee.creneau.split(/[–-]/).map(minutes);
                         const gauche = position(debut);
@@ -252,16 +252,16 @@ function Chronologie({ tournees }) {
                             tournee.statut === 'EN_COURS'
                                 ? 'bg-purple-100 ring-purple-300'
                                 : tournee.statut === 'TERMINEE'
-                                  ? 'bg-green-100 ring-green-300'
-                                  : 'bg-blue-100 ring-blue-300';
+                                    ? 'bg-green-100 ring-green-300'
+                                    : 'bg-blue-100 ring-blue-300';
 
                         return (
-                            <Link key={tournee.id} href={tournee.lien} className="grid grid-cols-[8rem_1fr] items-center gap-3 rounded-lg hover:bg-slate-50">
+                            <Link key={tournee.id} href={tournee.lien} className="grid grid-cols-[8rem_1fr] items-center gap-4 rounded-xl px-1 py-1.5 transition hover:bg-slate-50">
                                 <span className="truncate text-sm font-medium text-slate-800" title={tournee.livreur}>
                                     {tournee.livreur}
                                 </span>
 
-                                <div className="relative h-8">
+                                <div className="relative h-9">
                                     {HEURES.map((heure) => (
                                         <span key={heure} className="absolute inset-y-0 w-px bg-slate-100" style={{ left: position(heure * 60) + '%' }} />
                                     ))}
@@ -284,7 +284,7 @@ function Chronologie({ tournees }) {
             )}
 
             {tournees.length > 0 && minutesMaintenant >= AXE_DEBUT && minutesMaintenant <= AXE_FIN && (
-                <div className="grid grid-cols-[8rem_1fr] gap-3" aria-hidden="true">
+                <div className="grid grid-cols-[8rem_1fr] gap-4" aria-hidden="true">
                     <span />
                     <div className="relative h-3">
                         <span className="absolute -translate-x-1/2 text-[10px] font-semibold text-red-500" style={{ left: position(minutesMaintenant) + '%' }}>
@@ -300,8 +300,8 @@ function Chronologie({ tournees }) {
 /** Priorités : seulement ce qui demande une action. */
 function Priorites({ lignes }) {
     return (
-        <Carte className="flex h-80 min-w-0 flex-col">
-            <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-5 py-3">
+        <Carte className="flex min-h-[22rem] min-w-0 flex-col">
+            <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-6 py-5">
                 <h3 className="font-semibold text-slate-900">Priorités</h3>
                 {lignes.length > 0 && <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">{lignes.length}</span>}
             </div>
@@ -320,7 +320,7 @@ function Priorites({ lignes }) {
                 <ul className="min-h-0 flex-1 divide-y divide-slate-100 overflow-y-auto">
                     {lignes.map((ligne) => (
                         <li key={ligne.cle}>
-                            <Link href={ligne.url} className="flex items-center gap-3 px-5 py-3 transition hover:bg-slate-50">
+                            <Link href={ligne.url} className="flex items-center gap-4 px-6 py-4 transition hover:bg-slate-50">
                                 <span
                                     className={
                                         'flex h-9 min-w-[2.25rem] shrink-0 items-center justify-center rounded-lg px-2 text-sm font-semibold ' +
@@ -348,7 +348,7 @@ function Tendances({ kpis, taux }) {
 
     return (
         <Carte className="min-w-0">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-5">
                 <h3 className="font-semibold text-slate-900">Tendances</h3>
                 {taux && taux.valeur !== null && (
                     <span className="rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">Réussite des livraisons {taux.valeur} %</span>
@@ -358,8 +358,8 @@ function Tendances({ kpis, taux }) {
             <ul className="divide-y divide-slate-100">
                 {lignes.map((kpi) => (
                     <li key={kpi.cle}>
-                        <Link href={kpi.lien} className="flex items-center gap-4 px-5 py-3.5 transition hover:bg-slate-50">
-                            <span className="w-32 shrink-0">
+                        <Link href={kpi.lien} className="flex items-center gap-5 px-6 py-5 transition hover:bg-slate-50">
+                            <span className="w-36 shrink-0">
                                 <span className="block text-xs text-slate-500">{kpi.libelle}</span>
                                 <span className="block truncate text-xl font-semibold text-slate-900">
                                     <Compteur valeur={kpi.valeur} format={formatKpi(kpi)} />
@@ -380,21 +380,21 @@ function Tendances({ kpis, taux }) {
 function Equipe({ equipe }) {
     return (
         <Carte className="min-w-0">
-            <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-5 py-3">
+            <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-6 py-5">
                 <h3 className="font-semibold text-slate-900">Équipe de livraison</h3>
                 <Link href={route('gestion.livreurs.index')} className="text-xs font-medium text-blue-700 hover:underline">
                     Voir tout
                 </Link>
             </div>
 
-            <div className="p-5">
-                <div className="grid grid-cols-3 gap-2 text-center">
+            <div className="p-6">
+                <div className="grid grid-cols-3 gap-3 text-center">
                     {[
                         ['en_tournee', equipe.en_tournee, 'en tournée'],
                         ['disponible', equipe.disponibles, 'disponibles'],
                         ['indisponible', equipe.indisponibles, 'indisponibles'],
                     ].map(([etat, nombre, libelle]) => (
-                        <div key={etat} className="rounded-xl bg-slate-50 px-2 py-2">
+                        <div key={etat} className="rounded-2xl border border-slate-100 bg-slate-50/80 px-3 py-4">
                             <p className="text-xl font-semibold text-slate-900">{nombre}</p>
                             <p className="text-[11px] text-slate-500">{libelle}</p>
                         </div>
@@ -404,7 +404,7 @@ function Equipe({ equipe }) {
                 {equipe.membres.length === 0 ? (
                     <p className="mt-4 text-center text-sm text-slate-400">Aucun livreur en service.</p>
                 ) : (
-                    <div className="mt-4 flex flex-wrap gap-2">
+                    <div className="mt-6 flex flex-wrap gap-3">
                         {equipe.membres.map((membre) => {
                             const etat = ETATS_EQUIPE[membre.etat];
 
@@ -592,19 +592,19 @@ export default function DashboardPersonnel({ afaire = [], apercu = [], tableau, 
         >
             <Head title="Tableau de bord" />
 
-            <div className="space-y-6">
+            <div className="space-y-8">
                 <Flux etapes={operations.pipeline} />
 
-                <div className="grid gap-6 lg:grid-cols-3">
-                    <Carte className="min-w-0 p-5 lg:col-span-2">
-                        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+                <div className="grid gap-8 lg:grid-cols-3">
+                    <Carte className="min-w-0 p-6 lg:col-span-2">
+                        <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
                             <h3 className="font-semibold text-slate-900">Aujourd'hui</h3>
                             <span className="text-xs text-slate-500">
                                 {operations.aujourdhui.tournees} tournée{operations.aujourdhui.tournees > 1 ? 's' : ''} · {operations.aujourdhui.total} colis
                             </span>
                         </div>
 
-                        <div className="grid items-center gap-6 md:grid-cols-[11rem_1fr]">
+                        <div className="grid items-center gap-8 md:grid-cols-[12rem_1fr]">
                             <Jauge jour={operations.aujourdhui} />
                             <Chronologie tournees={tableau.tournees} />
                         </div>
@@ -613,34 +613,34 @@ export default function DashboardPersonnel({ afaire = [], apercu = [], tableau, 
                     <Priorites lignes={lignes} />
                 </div>
 
-                <div className="grid gap-6 lg:grid-cols-3">
+                <div className="grid gap-8 lg:grid-cols-3">
                     <div className="min-w-0 lg:col-span-2">
                         <Tendances kpis={kpis} taux={taux} />
                     </div>
                     <Equipe equipe={operations.equipe} />
                 </div>
 
-                <details className="group rounded-2xl border border-slate-200 bg-white shadow-sm">
-                    <summary className="flex cursor-pointer select-none items-center justify-between px-5 py-4 text-sm font-semibold text-slate-800">
+                <details className="group rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+                    <summary className="flex cursor-pointer select-none items-center justify-between px-6 py-5 text-sm font-semibold text-slate-800 transition hover:bg-slate-50/70">
                         Plus de statistiques
                         <svg className="h-4 w-4 text-slate-400 transition group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
                         </svg>
                     </summary>
 
-                    <div className="grid gap-8 border-t border-slate-100 p-5 lg:grid-cols-2">
+                    <div className="grid gap-10 border-t border-slate-100 p-6 lg:grid-cols-2">
                         <div>
-                            <h4 className="mb-3 text-sm font-semibold text-slate-900">Colis reçus, par statut</h4>
+                            <h4 className="mb-5 text-sm font-semibold text-slate-900">Colis reçus, par statut</h4>
                             <Anneau segments={segments} />
                         </div>
 
                         <div>
-                            <h4 className="mb-3 text-sm font-semibold text-slate-900">Zones les plus demandées</h4>
+                            <h4 className="mb-5 text-sm font-semibold text-slate-900">Zones les plus demandées</h4>
 
                             {tableau.zones.length === 0 ? (
                                 <p className="py-6 text-center text-sm text-slate-400">Aucune commande sur la période.</p>
                             ) : (
-                                <ul className="space-y-4">
+                                <ul className="space-y-5">
                                     {tableau.zones.map((zone) => (
                                         <li key={zone.nom}>
                                             <div className="flex items-baseline justify-between gap-3 text-sm">
@@ -650,7 +650,7 @@ export default function DashboardPersonnel({ afaire = [], apercu = [], tableau, 
                                                     {zone.montant !== null && ' · ' + ar(zone.montant)}
                                                 </span>
                                             </div>
-                                            <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">
+                                            <div className="mt-2.5 h-2.5 overflow-hidden rounded-full bg-slate-100">
                                                 <div
                                                     className="h-full rounded-full bg-gradient-to-r from-blue-700 to-blue-500 transition-all"
                                                     style={{ width: (zone.commandes / maxZones) * 100 + '%' }}

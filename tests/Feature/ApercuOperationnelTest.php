@@ -28,10 +28,6 @@ class ApercuOperationnelTest extends TestCase
     {
         $agent = User::factory()->agent()->create();
 
-        foreach ([CommandeStatut::EN_ATTENTE => 2, CommandeStatut::CONFIRMEE => 1, CommandeStatut::EN_PREPARATION => 3, CommandeStatut::EN_LIVRAISON => 1] as $statut => $nombre) {
-            // (les clés d'une table PHP ne peuvent pas être des Enum : voir la boucle ci-dessous)
-        }
-
         $repartition = [
             ['EN_ATTENTE', 2], ['CONFIRMEE', 1], ['EN_PREPARATION', 3], ['EN_LIVRAISON', 1],
         ];

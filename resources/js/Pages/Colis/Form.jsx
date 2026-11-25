@@ -1,7 +1,7 @@
 import ChampsColis from '@/Components/ChampsColis';
-import PrimaryButton from '@/Components/PrimaryButton';
+import { Bouton, BoutonLien, Carte, EnTete } from '@/Components/Ui';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, useForm } from '@inertiajs/react';
 
 export default function Form({ colis, commande }) {
     const { data, setData, post, put, processing, errors } = useForm({
@@ -16,6 +16,7 @@ export default function Form({ colis, commande }) {
 
     const soumettre = (e) => {
         e.preventDefault();
+
         if (colis) {
             put(route('colis.update', colis.id));
         } else {
@@ -26,19 +27,25 @@ export default function Form({ colis, commande }) {
     const titre = colis ? 'Modifier le colis' : `Ajouter un colis à ${commande.reference}`;
 
     return (
-        <AuthenticatedLayout header={<h2 className="text-xl font-semibold leading-tight text-gray-800">{titre}</h2>}>
+        <AuthenticatedLayout
+            header={<EnTete titre={titre} description="Le montant de la commande est recalculé à l'enregistrement, d'après le poids du colis." />}
+        >
             <Head title={titre} />
 
-            <form onSubmit={soumettre} className="max-w-2xl space-y-6 rounded-lg bg-white p-6 shadow-sm">
-                {errors.commande && <div className="rounded-md bg-red-50 p-3 text-sm text-red-800">{errors.commande}</div>}
+            <form onSubmit={soumettre} className="max-w-2xl space-y-6">
+                {errors.commande && <div className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{errors.commande}</div>}
 
-                <ChampsColis valeurs={data} onChange={(champ, valeur) => setData(champ, valeur)} erreurs={errors} />
+                <Carte className="p-6">
+                    <ChampsColis valeurs={data} onChange={(champ, valeur) => setData(champ, valeur)} erreurs={errors} />
+                </Carte>
 
-                <div className="flex items-center gap-4">
-                    <PrimaryButton disabled={processing}>Enregistrer</PrimaryButton>
-                    <Link href={route('commandes.show', commande.id)} className="text-sm text-gray-600 hover:underline">
+                <div className="flex items-center gap-3">
+                    <Bouton type="submit" disabled={processing}>
+                        Enregistrer
+                    </Bouton>
+                    <BoutonLien href={route('commandes.show', commande.id)} variante="secondaire">
                         Annuler
-                    </Link>
+                    </BoutonLien>
                 </div>
             </form>
         </AuthenticatedLayout>

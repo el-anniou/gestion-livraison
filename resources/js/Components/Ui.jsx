@@ -136,3 +136,19 @@ export function Avatar({ prenom, nom, className = 'h-10 w-10' }) {
         </span>
     );
 }
+
+/** Une paire libelle / valeur d'une carte d'informations. */
+export function Info({ libelle, children }) {
+    return (
+        <div>
+            <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">{libelle}</dt>
+            <dd className="mt-0.5 text-sm font-medium text-slate-900">{children}</dd>
+        </div>
+    );
+}
+
+/** Classes des onglets arrondis des listes. */
+export const ONGLET = 'rounded-full px-4 py-1.5 text-sm font-medium transition ';
+export const ONGLET_ACTIF = 'bg-blue-800 text-white shadow-sm';
+export const ONGLET_INACTIF = 'bg-white text-slate-600 ring-1 ring-inset ring-slate-200 hover:bg-slate-50';
+export const ONGLET_ALERTE = 'bg-red-50 text-red-700 ring-1 ring-inset ring-red-200 hover:bg-red-100';
