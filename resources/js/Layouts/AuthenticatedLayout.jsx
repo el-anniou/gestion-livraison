@@ -32,14 +32,6 @@ const SANS_BARRE = { scrollbarWidth: 'none', msOverflowStyle: 'none' };
 
 const TRAIT = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' };
 
-function IconeProfil() {
-    return (
-        <svg viewBox="0 0 24 24" className="h-4 w-4" {...TRAIT} aria-hidden="true">
-            <circle cx="12" cy="8" r="4" />
-            <path d="M4 20c0-4 3.6-6 8-6s8 2 8 6" />
-        </svg>
-    );
-}
 
 function IconeSortie() {
     return (
@@ -107,50 +99,51 @@ function BarreLaterale({ user, menu, onNavigation }) {
                 )}
             </nav>
 
-            <div className={'shrink-0 space-y-3 border-t p-3.5 ' + COULEURS.filet}>
-                {/* Carte de l'utilisateur */}
-                <div className="flex items-center gap-3 rounded-2xl bg-white/[0.06] p-3 ring-1 ring-inset ring-white/10">
+                        <div className={'shrink-0 space-y-3 border-t p-3.5 ' + COULEURS.filet}>
+                {/* La carte de l'utilisateur mène à son profil */}
+                <Link
+                    href={route('profile.edit')}
+                    onClick={onNavigation}
+                    aria-current={surProfil ? 'page' : undefined}
+                    title="Ouvrir mon profil"
+                    className={
+                        'group flex items-center gap-3 rounded-2xl p-3 ring-1 ring-inset transition duration-150 ' +
+                        (surProfil ? 'bg-white/20 ring-white/40' : 'bg-white/[0.06] ring-white/10 hover:bg-white/[0.12] hover:ring-white/30')
+                    }
+                >
                     <span className="relative shrink-0">
                         <Avatar prenom={user.prenom} nom={user.nom} className="h-11 w-11 bg-white text-blue-800" />
                         <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-blue-950 bg-emerald-400" title="Connecté" />
                     </span>
-                    <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-white">
+
+                    <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-semibold text-white">
                             {user.prenom} {user.nom}
-                        </p>
+                        </span>
                         <span className="mt-0.5 inline-block rounded-full bg-sky-400/15 px-2 py-0.5 text-[11px] font-semibold text-sky-200 ring-1 ring-inset ring-sky-300/20">
                             {ROLES[user.role]}
                         </span>
-                    </div>
-                </div>
+                    </span>
 
-                {/* Les deux boutons, pleine largeur et bien distincts */}
-                <div className=" space-y-2">
-                    <Link
-                        href={route('profile.edit')}
-                        onClick={onNavigation}
-                        aria-current={surProfil ? 'page' : undefined}
-                        className={
-                            'flex h-10 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold transition duration-150 ' +
-                            (surProfil
-                                ? 'bg-white text-blue-900 shadow-lg shadow-blue-950/40'
-                                : 'bg-white/10 text-white ring-1 ring-inset ring-white/25 hover:bg-white hover:text-blue-900')
-                        }
+                    <svg
+                        viewBox="0 0 24 24"
+                        className="h-4 w-4 shrink-0 text-blue-200/60 transition group-hover:translate-x-0.5 group-hover:text-white"
+                        {...TRAIT}
+                        aria-hidden="true"
                     >
-                        <IconeProfil />
-                        Mon profil
-                    </Link>
+                        <path d="m9 6 6 6-6 6" />
+                    </svg>
+                </Link>
 
-                    <Link
-                        href={route('logout')}
-                        method="post"
-                        as="button"
-                        className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-red-500/10 text-sm font-semibold text-red-200 ring-1 ring-inset ring-red-400/40 transition duration-150 hover:bg-red-500 hover:text-white hover:ring-red-500"
-                    >
-                        <IconeSortie />
-                        Déconnexion
-                    </Link>
-                </div>
+                <Link
+                    href={route('logout')}
+                    method="post"
+                    as="button"
+                    className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-red-500/10 text-sm font-semibold text-red-200 ring-1 ring-inset ring-red-400/40 transition duration-150 hover:bg-red-500 hover:text-white hover:ring-red-500"
+                >
+                    <IconeSortie />
+                    Déconnexion
+                </Link>
             </div>
         </div>
     );
